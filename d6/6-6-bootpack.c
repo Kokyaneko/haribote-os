@@ -20,6 +20,7 @@ void main(void){
 	init_pic();
     io_sti();
 
+    init_palette();
     init_screen(binfo->vram,binfo->scrnx,binfo->scrny);
     putfont8_asc(binfo->vram,binfo->scrnx,8,8,COL8_FFFFFF, "ABC 123" );
     putfont8_asc(binfo->vram,binfo->scrnx,30,30,COL8_000000, "Haribote OS" );
@@ -88,7 +89,10 @@ void init_gdtidt(void){
     load_gdtr(LIMIT_GDT, ADR_GDT);
 
     // init IDT
-    for(int i=0;i<=256;i++){
+    for (int i = 0; i <= LIMIT_IDT / 8; i++){
+        set_gatedesc(idt + i, 0,0,0);
+    }
+    for(int i=0;i<=LIMIT_IDT/8;i++){
         set_gatedesc(idt+i,0,0,0);
     }
     load_idtr(LIMIT_IDT, ADR_IDT);
@@ -142,19 +146,22 @@ void init_pic(void){
 
 void inthandler21(int *esp){
     struct BOOTINFO *binfo = (struct BOOTINFO *) ADR_BOOTINFO;
+    io_in8(0x60);
     boxfill8(binfo->vram,binfo->scrnx,COL8_000000,0,0,32*8-1,15);
     putfont8_asc(binfo->vram,binfo->scrnx,0,0,COL8_FFFFFF,"INT 21(IRQ-1) : PS/2 keyboard");
-    
-    while(1){
-        io_hlt();
-    }
+ 
+    //EOI
+    io_out8(PIC0_OCW2, 0x61);
+
+    return;
 }
 
 void inthandler2c(int *esp){
 	struct BOOTINFO *binfo = (struct BOOTINFO *) ADR_BOOTINFO;
 	boxfill8(binfo->vram, binfo->scrnx, COL8_FFFFFF, 0, 0, 32 * 8 - 1, 15);
 	putfont8_asc(binfo->vram, binfo->scrnx, 0, 0, COL8_000000, "INT 2C (IRQ-12) : PS/2 mouse");
-    while(1){
-        io_hlt();
-    }
+    io_out8(PIC1_OCW2, 0x63);
+    io_out8(PIC0_OCW2, 0x62);
+
+    return;
 }

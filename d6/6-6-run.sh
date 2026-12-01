@@ -45,8 +45,6 @@ if needs_rebuild naskfunc.o naskfunc.asm; then
 fi
 
 # 4. フォントファイル (hankaku.c / hankaku.o) のビルド
-#    ※ 旧版は hankaku.c と hankaku.o の比較が無く、
-#      hankaku.c を直接編集しても再コンパイルされなかった。
 if [ -f hankaku.txt ]; then
     if needs_rebuild hankaku.c hankaku.txt; then
         echo "[+] Generating font data"
@@ -101,4 +99,4 @@ fi
 
 # 9. QEMU起動
 echo "[+] Starting QEMU"
-qemu-system-i386 -fda "${IMG_FILE}"
+qemu-system-i386 -fda "${IMG_FILE}" -machine pc
