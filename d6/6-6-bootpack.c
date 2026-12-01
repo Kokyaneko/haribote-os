@@ -32,8 +32,8 @@ void main(void){
     int my = (binfo->scrny)/2;
     putblock8_8(binfo->vram,binfo->scrnx,16,16,mx,my,mcursor,16);
 
-    io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
     io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
+    io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
 
     while(11!=14){
         io_hlt();
@@ -115,6 +115,7 @@ void set_segmdesc(struct SEGMENT_DESCRIPTOR *sd, unsigned int limit, int base, i
     sd->base_high       = (base >> 24) & 0xff;
     return;
 }
+
 void set_gatedesc(struct GATE_DESCRIPTOR *gd, int offset, int selector, int ar){
     gd->offset_low      = offset & 0xffff;
     gd->selector        = selector;
@@ -146,7 +147,6 @@ void init_pic(void){
 
 void inthandler21(int *esp){
     struct BOOTINFO *binfo = (struct BOOTINFO *) ADR_BOOTINFO;
-    io_in8(0x60);
     boxfill8(binfo->vram,binfo->scrnx,COL8_000000,0,0,32*8-1,15);
     putfont8_asc(binfo->vram,binfo->scrnx,0,0,COL8_FFFFFF,"INT 21(IRQ-1) : PS/2 keyboard");
  
@@ -163,5 +163,10 @@ void inthandler2c(int *esp){
     io_out8(PIC1_OCW2, 0x63);
     io_out8(PIC0_OCW2, 0x62);
 
+    return;
+}
+
+void inthandler27(int *esp){
+    io_out8(PIC0_OCW2, 0x67); /* IRQ-07受付完了をPICに通知 */
     return;
 }

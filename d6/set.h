@@ -1,10 +1,15 @@
 // BIOS -> 32bit
 #define ADR_BOOTINFO 0x00000ff0
 
+struct BOOTINFO{
+    char cyls,leds,vmode,reserve;
+    short scrnx,scrny;
+    char *vram;
+};
+
 void io_hlt(void);
 void io_cli(void);
 void io_sti(void);
-int io_in8(int port);
 void io_out8(int port, int data);
 int io_load_eflags(void);
 void io_store_eflags(int eflags);
@@ -31,12 +36,6 @@ void init_palette(void);
 void set_palette(int start, int end, unsigned char *rgb);
 void boxfill8(unsigned char *vram, int xsize, unsigned char c, int x0, int y0, int x1, int y1);
 void init_screen(char *vram, int xsize, int ysize);
-
-struct BOOTINFO{
-    char cyls,leds,vmode,reserve;
-    short scrnx,scrny;
-    char *vram;
-};
 
 void putfont8(char *vram,int xsize, int x, int y, char c, char *font);
 void putfont8_asc(char *vram,int xsize, int x, int y, char c, char *s);
@@ -89,5 +88,6 @@ void load_idtr(int limit, int addr);
 
 void inthandler21(int *esp);
 void inthandler2c(int *esp);
+void inthandler27(int *esp);
 void asm_inthandler21(void);
 void asm_inthandler2c(void);

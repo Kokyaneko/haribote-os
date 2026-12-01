@@ -52,7 +52,7 @@ if [ -f hankaku.txt ]; then
     fi
     if needs_rebuild hankaku.o hankaku.c; then
         echo "[+] Compiling hankaku.c"
-        gcc -m32 -fno-pie -nostdlib -c hankaku.c -o hankaku.o
+        gcc -m32 -fno-pic -nostdlib -c hankaku.c -o hankaku.o
     fi
 fi
 
@@ -60,12 +60,12 @@ fi
 #   bootpack.c のコンパイル
 if needs_rebuild "${BOOTPACK_O}" "${BOOTPACK_C}" set.h; then
     echo "[+] Compiling ${BOOTPACK_C}"
-    gcc -m32 -fno-pie -fno-asynchronous-unwind-tables -nostdlib -c "${BOOTPACK_C}" -o "${BOOTPACK_O}"
+    gcc -m32 -fno-pic -fno-asynchronous-unwind-tables -nostdlib -c "${BOOTPACK_C}" -o "${BOOTPACK_O}"
 fi
 #   graphic.c のコンパイル
 if needs_rebuild graphic.o graphic.c set.h; then
     echo "[+] Compiling graphic.c"
-    gcc -m32 -fno-pie -fno-asynchronous-unwind-tables -nostdlib -c graphic.c -o graphic.o
+    gcc -m32 -fno-pic -fno-asynchronous-unwind-tables -nostdlib -c graphic.c -o graphic.o
 fi
 
 # 6. リンカによる結合 (har.ld を使用)
