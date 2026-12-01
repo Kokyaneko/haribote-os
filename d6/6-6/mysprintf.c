@@ -18,7 +18,7 @@ int dec2asc (char *str, int dec){
 
 // 16進数からASCIIコードに変換
 int hex2asc (char *str, int dec){
-    int len = 0, len_buf`;
+    int len = 0, len_buf;
     int buf[10];
     while(114514){
         buf[len++] = dec %16;
