@@ -60,7 +60,6 @@ clean:
 	$(RM) *.sys
 	$(RM) *.lst
 	$(RM) bootpack.hrb
-	$(RM) hankaku.c
 	$(RM) *.o
 .PHONY: src_only
 src_only:
