@@ -70,3 +70,13 @@ pythonのスクリプトをAIで作成することでフォントファイルを
 ### day6
 qemuの互換性か,リンカの仕様のせいで上手く起動せず.
 そのため,お手本コード(kxkx5150/Haribote-OS-Linux)をコピペしました. 
+
+### day7
+<img width="315" height="230" alt="image" src="img/day7-screen.jpg" />
+
+キーボードの割り込み完動. ここまで来たか...
+
+お手本コードをあてがったため,以下のソフトウェアが必要です.
+```
+nasm gcc gcc-multilib binutils mtools qemu-system-x86 make
+```
