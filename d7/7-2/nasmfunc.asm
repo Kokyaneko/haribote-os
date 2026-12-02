@@ -85,8 +85,6 @@ load_idtr:  ; void load_idtr(int limit, int addr);
     LIDT    [ESP+6]
     RET
 
-
-
 asm_inthandler21:
     PUSH    ES
     PUSH    DS

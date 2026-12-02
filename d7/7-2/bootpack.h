@@ -14,6 +14,7 @@ struct BOOTINFO // 0x0ff0-0x0fff
 void io_hlt(void);
 void io_cli(void);
 void io_sti(void);
+void io_stihlt(void);
 void io_out8(int port, int data);
 int io_in8(int port);
 int io_load_eflags(void);
@@ -102,3 +103,7 @@ void inthandler2c(int *esp);
 #define PIC1_ICW4       0x00a1
 
 #define PORT_KEYDAT 0x0060
+
+struct KEYBUF{
+    unsigned char data,flag;
+};
