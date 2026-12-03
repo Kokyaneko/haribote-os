@@ -1,8 +1,6 @@
 #include "bootpack.h"
 
-void wait_KBC_sendready(void);
-void init_keyboard(void);
-void enable_mouse(void);
+extern struct FIFO8 keyfifo, mousefifo;
 
 void HariMain(void){
     struct BOOTINFO *binfo = (struct BOOTINFO *) 0x0ff0;
@@ -10,9 +8,8 @@ void HariMain(void){
 
 	init_gdtidt();
 	init_pic();
-    io_sti();
-
     init_keyboard();
+    io_sti();
 
     init_palette();
     init_screen(binfo->vram, binfo->scrnx, binfo->scrny);
@@ -27,27 +24,36 @@ void HariMain(void){
     putblock8_8(binfo->vram, binfo->scrnx, 16, 16 ,mx ,my ,mcursor, 16);
 
     mysprintf(s, "(%d, %d)", mx, my);
+ 	putfonts8_asc(binfo->vram, binfo->scrnx, 0, 0, COL8_FFFFFF, s);
 
     io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
     io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
 
     enable_mouse();
 
-    char keybuf[32];
+    char keybuf[32],mousebuf[128];
     fifo8_init(&keyfifo, 32, keybuf);
+    fifo8_init(&mousefifo, 128, mousebuf);
     // FIFO:pop
     for (;;){
         io_cli();
-        if(fifo8_status(&keyfifo) == 0) io_stihlt();
-        else{
+        if(fifo8_status(&keyfifo) + fifo8_status(&mousefifo) == 0) io_stihlt();
+        else if(fifo8_status(&keyfifo) != 0){
             int i=fifo8_get(&keyfifo);
             io_sti();
 
-            mysprintf(s, "%X", i);
+            mysprintf(s, "%x", i);
             boxfill8(binfo->vram, binfo->scrnx, COL8_008484, 0, 16, 15, 31);
             putfonts8_asc(binfo->vram, binfo->scrnx, 0, 16, COL8_FFFFFF, s);
+        }else if(fifo8_status(&mousefifo) != 0){
+            int i=fifo8_get(&mousefifo);
+            io_sti();
+            mysprintf(s, "%x", i);
+            boxfill8(binfo->vram, binfo->scrnx, COL8_008484, 32, 16, 47, 31);
+            putfonts8_asc(binfo->vram, binfo->scrnx, 32, 16, COL8_FFFFFF, s);
+ 
         }
-    }
+   }
 }
 
 // CPUにキーボードコントローラーが追いつくまで待機

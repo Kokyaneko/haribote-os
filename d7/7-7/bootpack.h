@@ -8,6 +8,7 @@ struct BOOTINFO // 0x0ff0-0x0fff
     short scrnx, scrny; // 画面解像度
     char *vram;
 };
+
 #define ADR_BOOTINFO 0x00000ff0
 
 // naskfunc.nas
@@ -26,7 +27,6 @@ void asm_inthandler27(void);
 void asm_inthandler2c(void);
 
 // botpack.c
-extern struct FIFO8 keyfifo;
 #define PORT_KEYDAT                 0x0060
 #define PORT_KEYSTA                 0x0064
 #define PORT_KEYCMD                 0x0064
