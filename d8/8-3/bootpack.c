@@ -59,6 +59,9 @@ void HariMain(void){
             io_sti();
             if(mouse_decode(&mdec,i) != 0){
                 mysprintf(s, "[lcr %d %d]", mdec.x, mdec.y);
+                if((mdec.btn & 0x01) != 0) s[1] = 'L';
+                if((mdec.btn & 0x02) != 0) s[3] = 'R';
+                if((mdec.btn & 0x04) != 0) s[2] = 'C';
                 boxfill8(binfo->vram, binfo->scrnx, COL8_008484, 32, 16, 100, 31);
                 putfonts8_asc(binfo->vram, binfo->scrnx, 32, 16, COL8_FFFFFF, s);
             }
