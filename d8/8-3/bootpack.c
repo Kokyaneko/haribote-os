@@ -58,7 +58,7 @@ void HariMain(void){
             int i=fifo8_get(&mousefifo);
             io_sti();
             if(mouse_decode(&mdec,i) != 0){
-                mysprintf(s, "%x %x %x", mdec.dbuf[0],mdec.dbuf[1],mdec.dbuf[2]);
+                mysprintf(s, "[lcr %d %d]", mdec.x, mdec.y);
                 boxfill8(binfo->vram, binfo->scrnx, COL8_008484, 32, 16, 100, 31);
                 putfonts8_asc(binfo->vram, binfo->scrnx, 32, 16, COL8_FFFFFF, s);
             }
@@ -96,8 +96,10 @@ int mouse_decode(struct MOUSE_DEC *mdec, unsigned char dat){
         if(dat == 0xfa) mdec->phase = 1;
         return 0;
     } else if(mdec->phase == 1){
-        mdec->dbuf[0] = dat;
-        mdec->phase++;
+        if((dat & 0xc8) == 0x08){
+            mdec->dbuf[0] = dat;
+            mdec->phase++;
+        }
         return 0;
     } else if(mdec->phase == 2){
         mdec->dbuf[1] = dat;
@@ -106,6 +108,17 @@ int mouse_decode(struct MOUSE_DEC *mdec, unsigned char dat){
     } else if(mdec->phase == 3){
         mdec->dbuf[2] = dat;
         mdec->phase = 1;
+        mdec->btn     = mdec->dbuf[0] & 0x07;
+        mdec->x       = mdec->dbuf[1];
+        mdec->y       = mdec->dbuf[2];
+        if((mdec->dbuf[0] & 0x10) != 0){
+            mdec->x  |= 0xffffff00;
+        }
+        if((mdec->dbuf[0] & 0x20) != 0){
+            mdec->y  |= 0xffffff00;
+        }
+        mdec->y *= -1;//マウスのy方向は画面と逆なので整える.
+
         return 1;//3バイト揃いましたヨ!!
     }
 
