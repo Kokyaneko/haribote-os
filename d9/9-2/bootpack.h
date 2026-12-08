@@ -26,7 +26,7 @@ void asm_inthandler21(void);
 void asm_inthandler27(void);
 void asm_inthandler2c(void);
 
-// botpack.c
+// bootpack.c
 #define PORT_KEYDAT                 0x0060
 #define PORT_KEYSTA                 0x0064
 #define PORT_KEYCMD                 0x0064
@@ -41,6 +41,13 @@ void init_keyboard(void);
 #define MOUSECMD_ENABLE     0xf4
 
 void enable_mouse(void);
+
+#define EFLAGS_AC_BIT       0x00040000
+#define CR0_CACHE_DISABLE   0x60000000
+unsigned int memtest(unsigned int start, unsigned int end);
+unsigned int memtest_sub(unsigned int start, unsigned int end);
+int load_cr0(void);
+void store_cr0(int cr0);
 
 // mysprintf.c
 void mysprintf(char *str, char *fmt, ...);

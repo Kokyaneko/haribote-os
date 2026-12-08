@@ -34,6 +34,10 @@ void HariMain(void){
     mysprintf(s, "(%d, %d)", mx, my);
  	putfonts8_asc(binfo->vram, binfo->scrnx, 0, 0, COL8_FFFFFF, s);
 
+    unsigned int i = memtest(0x00400000, 0xbfffffff) / (1024 * 1024); //Check 3GB;
+    mysprintf(s ,"%d MB", i);
+    putfonts8_asc(binfo->vram, binfo->scrnx, 16, 64, COL8_FFFFFF, s);
+
     io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
     io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
 
@@ -120,4 +124,54 @@ int mouse_decode(struct MOUSE_DEC *mdec, unsigned char dat){
     }
 
     return -1; //何らかの処理
+}
+
+unsigned int memtest(unsigned int start, unsigned int end){
+    char flg486 = 0;
+
+    // 386 or later model?
+    unsigned char eflg = io_load_eflags();
+    eflg |= EFLAGS_AC_BIT; // AC-bit = 1
+    io_store_eflags(eflg);
+    if((eflg & EFLAGS_AC_BIT) != 0) flg486 = 1; //i386以下なら自動で0
+    eflg &= ~EFLAGS_AC_BIT;
+    io_store_eflags(eflg);
+
+    if(flg486 != 0){
+        unsigned char cr0 = load_cr0();
+        cr0 |= CR0_CACHE_DISABLE;// キャッシュ禁止
+        store_cr0(cr0);
+    }
+
+    unsigned char i = memtest_sub(start, end);
+
+    if(flg486 != 0){
+        unsigned char cr0 = load_cr0();
+        cr0 &= ~CR0_CACHE_DISABLE;// キャッシュOK
+        store_cr0(cr0);
+    }
+
+    return i;
+}
+
+// データを反転させても読めるか判定
+const unsigned int pat0 = 0xaa55aa55, pat1=0x55aa55aa;
+unsigned int memtest_sub(unsigned int start, unsigned int end){
+    unsigned int i;
+    for(i=start;i<=end;i+=0x1000){
+        unsigned int *p = (unsigned int *) (i + 0xffc);
+        unsigned int old = *p;//チェック前の値
+        *p  = pat0;
+        *p  ^= 0xffffffff; //反転
+        if(*p != pat1){
+not_memory:
+           *p = old;
+           break;
+         }
+         *p ^= 0xffffffff; //反転
+         if(*p != pat0) goto not_memory;
+         *p = old;//チェック前の値を返す
+     }
+
+     return i;
 }
