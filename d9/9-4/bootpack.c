@@ -5,6 +5,7 @@ extern struct FIFO8 keyfifo, mousefifo;
 void HariMain(void){
     struct BOOTINFO *binfo = (struct BOOTINFO *) 0x0ff0;
 	char s[40], mcursor[256];
+    struct MEMMAN *memman = (struct MEMMAN *) MEMMAN_ADDR;
 
 	init_gdtidt();
 	init_pic();
@@ -15,8 +16,8 @@ void HariMain(void){
     init_screen(binfo->vram, binfo->scrnx, binfo->scrny);
     int mx = (binfo->scrnx - 16) / 2; /* 画面中央になるように座標計算 */
     int my = (binfo->scrny - 28 - 16) /2;
-    putfonts8_asc(binfo->vram, binfo->scrnx,46,36, COL8_000000, "Haribote OS");
-    putfonts8_asc(binfo->vram, binfo->scrnx,45,35, COL8_FFFFFF, "Haribote OS");
+    putfonts8_asc(binfo->vram, binfo->scrnx,46,120, COL8_000000, "Haribote OS");
+    putfonts8_asc(binfo->vram, binfo->scrnx,45,119, COL8_FFFFFF, "Haribote OS");
     putfonts8_asc(binfo->vram, binfo->scrnx, 16, 64, COL8_FFFFFF, s);
 
 
@@ -28,9 +29,17 @@ void HariMain(void){
 
     enable_mouse();
 
-    unsigned int i = memtest(0x00400000, 0xbfffffff) / (1024 * 1024); //Check 3GB;
-    mysprintf(s ,"%d MB", i);
+    //Check 3GB;
+    unsigned int memtotal = memtest(0x00400000, 0xbfffffff);
+    mysprintf(s ,"%d MB", memtotal / (1024*1024));
     putfonts8_asc(binfo->vram, binfo->scrnx, 16, 64, COL8_FFFFFF, s);
+
+    memman_init(memman);
+    memman_free(memman, 0x00001000, 0x009e000); // 0x00001000 - 0x0009efff
+    memman_free(memman, 0x00400000, memtotal - 0x00400000);
+    mysprintf(s, "memory %dMB   free: %dKB", memtotal / (1024 * 1024), memman_total(memman) / 1024);
+    putfonts8_asc(binfo->vram, binfo->scrnx, 0, 32, COL8_FFFFFF, s);
+
 
     io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
     io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
@@ -123,4 +132,85 @@ not_memory:
      }
 
      return i;
+}
+
+void memman_init(struct MEMMAN *man){
+    man->frees = 0;
+    man->maxfrees = 0;
+    man->lostsize = 0;
+    man->losts = 0;
+    return;
+}
+
+unsigned int memman_total(struct MEMMAN *man){
+    unsigned int t=0;
+    for(unsigned int i=0;i<man->frees;i++){
+        t += man->free[i].size; //accumulate
+    }
+    return t;
+}
+
+unsigned int memman_alloc(struct MEMMAN *man, unsigned int size){
+    unsigned int a;
+    for(unsigned int i=0;i<man->frees;i++){
+        if(man->free[i].size >= size){
+            //十分な広さの場所を見つけたので確保
+            a = man->free[i].addr;
+            man->free[i].addr += size;
+            man->free[i].size -= size;
+            if(man->free[i].size == 0){
+                //十分な容量がないので詰める
+                man->frees--;
+                for(;i<man->frees;i++) man->free[i] = man->free[i+1];
+            }
+            return a;
+         }
+    }
+
+    return 0;
+}
+
+int memman_free(struct MEMMAN *man, unsigned int addr, unsigned int size){
+    // free[]について,addr順にソートされていたい
+    // 返す位置を探す
+    int i=0;
+    while(i<man->frees){
+        if(man->free[i].addr > addr) break;
+        i++;
+    }
+    if(i>0){
+        if(man->free[i-1].addr + man->free[i-1].size == addr){
+            // まとめる
+            man->free[i-1].size += size;
+        }
+        if(i < man->frees){
+            if(addr+size == man->free[i].addr){
+                man->free[i-1].size += man->free[i].size;
+                // man->free[i] の削除
+                man->frees--;
+                for(;i<man->frees;i++) man->free[i] = man->free[i+1];
+            }
+            return 0; // success!
+        }
+    }
+    if(i<man->frees){
+        if(addr+size == man->free[i].addr){
+            man->free[i].addr = addr;
+            man->free[i].size = size;
+            return 0; // success!
+        }
+    }
+    if(man->frees < MEMMAN_FREES){
+        for(int j=man->frees;j>i;j--) man->free[j] = man->free[j-1];
+        man->frees++;
+        if(man->maxfrees < man->frees) man->maxfrees = man->frees; // 最大値を更新
+        man->free[i].addr = addr;
+        man->free[i].size = size;
+        return 0; // success!
+    }
+
+    man->losts++;
+    man->lostsize += size;
+
+    return -1; // faild
 }
