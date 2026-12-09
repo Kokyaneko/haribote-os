@@ -61,6 +61,7 @@ clean:
 	$(RM) *.lst
 	$(RM) bootpack.hrb
 	$(RM) *.o
+	$(RM) *.img
 .PHONY: src_only
 src_only:
 	make clean

@@ -130,7 +130,7 @@ unsigned int memtest(unsigned int start, unsigned int end){
     char flg486 = 0;
 
     // 386 or later model?
-    unsigned char eflg = io_load_eflags();
+    unsigned int eflg = io_load_eflags();
     eflg |= EFLAGS_AC_BIT; // AC-bit = 1
     io_store_eflags(eflg);
     if((eflg & EFLAGS_AC_BIT) != 0) flg486 = 1; //i386以下なら自動で0
@@ -138,15 +138,15 @@ unsigned int memtest(unsigned int start, unsigned int end){
     io_store_eflags(eflg);
 
     if(flg486 != 0){
-        unsigned char cr0 = load_cr0();
+        unsigned int cr0 = load_cr0();
         cr0 |= CR0_CACHE_DISABLE;// キャッシュ禁止
         store_cr0(cr0);
     }
 
-    unsigned char i = memtest_sub(start, end);
+    unsigned int i = memtest_sub(start, end);
 
     if(flg486 != 0){
-        unsigned char cr0 = load_cr0();
+        unsigned int cr0 = load_cr0();
         cr0 &= ~CR0_CACHE_DISABLE;// キャッシュOK
         store_cr0(cr0);
     }
