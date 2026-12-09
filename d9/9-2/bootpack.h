@@ -46,8 +46,8 @@ void enable_mouse(void);
 #define CR0_CACHE_DISABLE   0x60000000
 unsigned int memtest(unsigned int start, unsigned int end);
 unsigned int memtest_sub(unsigned int start, unsigned int end);
-int load_cr0(void);
-void store_cr0(int cr0);
+unsigned int load_cr0(void);
+void store_cr0(unsigned int cr0);
 
 // mysprintf.c
 void mysprintf(char *str, char *fmt, ...);
@@ -60,8 +60,7 @@ void putfont8(char *vram, int xsize, int x, int y, char c, char *font);
 void putfonts8_asc(char *vram, int xsize, int x, int y, char c, unsigned char *s);
 void init_mouse_cursor8(char *mouse, char bc);
 void boxfill8(unsigned char *vram, int xsize, unsigned char c, int x0, int y0, int x1, int y1);
-void putblock8_8(char *vram, int vxsize, int pxsize,
-    int pysize, int px0, int py0, char *buf, int bxsize);
+void putblock8_8(char *vram, int vxsize, int pxsize, int pysize, int px0, int py0, char *buf, int bxsize);
 
 #define COL8_000000 0
 #define COL8_FF0000 1
