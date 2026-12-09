@@ -96,3 +96,9 @@ day8のアセンブリはよくわからないので、38℃位出しながら�
 
 ### day9
 CR0.EAXがないというエラーが出たので寝ます.
+翌朝解決しました.
+
+<img width="318" height="235" alt="day 9-4 screenshot" src="img/day9-4.png" ></img>
+
+9-4:
+malloc/freeみたいなことをずっとしていました. メモリの標準が128MBなqemuや,gccの進化が良くわかります. day9も終わりだぜ...
