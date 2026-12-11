@@ -12,9 +12,13 @@ void HariMain(void){
     init_keyboard();
     io_sti();
 
+    io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
+    io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
+
     init_palette();
     init_screen(binfo->vram, binfo->scrnx, binfo->scrny);
-    int mx = (binfo->scrnx - 16) / 2; /* 画面中央になるように座標計算 */
+    // 画面中央になるように座標計算
+    int mx = (binfo->scrnx - 16) / 2;
     int my = (binfo->scrny - 28 - 16) /2;
     putfonts8_asc(binfo->vram, binfo->scrnx,46,120, COL8_000000, "Haribote OS");
     putfonts8_asc(binfo->vram, binfo->scrnx,45,119, COL8_FFFFFF, "Haribote OS");
@@ -39,10 +43,6 @@ void HariMain(void){
     memman_free(memman, 0x00400000, memtotal - 0x00400000);
     mysprintf(s, "memory %dMB   free: %dKB", memtotal / (1024 * 1024), memman_total(memman) / 1024);
     putfonts8_asc(binfo->vram, binfo->scrnx, 0, 32, COL8_FFFFFF, s);
-
-
-    io_out8(PIC0_IMR, 0xf9); /* PIC1とキーボードを許可(11111001) */
-    io_out8(PIC1_IMR, 0xef); /* マウスを許可(11101111) */
 
     struct MOUSE_DEC mdec;
     char keybuf[32],mousebuf[128];

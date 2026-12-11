@@ -25,11 +25,10 @@ void init_palette(void){
 }
 
 void set_palette(int start, int end, unsigned char *rgb){
-    int i, eflags;
-    eflags = io_load_eflags();  /* 割り込み許可フラグの値を記録する */
-    io_cli();                   /* 許可フラグを0にして割り込み禁止にする */
+    int eflags = io_load_eflags();  /* 割り込み許可フラグの値を記録する */
+    io_cli();                       /* 許可フラグを0にして割り込み禁止にする */
     io_out8(0x03c8, start);
-    for (i = start; i <= end; i++){
+    for(int i = start; i <= end; i++){
         io_out8(0x03c9, rgb[0] / 4);
         io_out8(0x03c9, rgb[1] / 4);
         io_out8(0x03c9, rgb[2] / 4);
@@ -66,14 +65,14 @@ void putfont8(char *vram, int xsize, int x, int y, char c, char *font)
     for(i=0; i < 16; i++){
         p = vram + (y + i) * xsize + x;
         d = font[i];
-        if((d & 0x80) != 0) { p[0] = c; }
-        if((d & 0x40) != 0) { p[1] = c; }
-        if((d & 0x20) != 0) { p[2] = c; }
-        if((d & 0x10) != 0) { p[3] = c; }
-        if((d & 0x08) != 0) { p[4] = c; }
-        if((d & 0x04) != 0) { p[5] = c; }
-        if((d & 0x02) != 0) { p[6] = c; }
-        if((d & 0x01) != 0) { p[7] = c; }
+        if((d & 0x80) != 0)  p[0] = c;
+        if((d & 0x40) != 0)  p[1] = c;
+        if((d & 0x20) != 0)  p[2] = c;
+        if((d & 0x10) != 0)  p[3] = c;
+        if((d & 0x08) != 0)  p[4] = c;
+        if((d & 0x04) != 0)  p[5] = c;
+        if((d & 0x02) != 0)  p[6] = c;
+        if((d & 0x01) != 0)  p[7] = c;
     }
     return;
 }
@@ -122,20 +121,16 @@ void init_mouse_cursor8(char *mouse, char bc){
 
 void boxfill8(unsigned char *vram, int xsize, unsigned char c, int x0, int y0, int x1, int y1)
 {
-    int x, y;
-    for (y = y0; y <= y1; y++){
-        for (x = x0; x <= x1; x++){
+    for(int y = y0; y <= y1; y++){
+        for(int x = x0; x <= x1; x++){
             vram[y * xsize + x] = c;
         }
     }
 }
 
-void putblock8_8(char *vram, int vxsize, int pxsize,
-    int pysize, int px0, int py0, char *buf, int bxsize)
-{
-    int x, y;
-    for (y = 0; y <pysize; y++){
-        for (x= 0; x< pxsize; x++){
+void putblock8_8(char *vram, int vxsize, int pxsize, int pysize, int px0, int py0, char *buf, int bxsize){
+    for(int y = 0; y <pysize; y++){
+        for(int x= 0; x< pxsize; x++){
             vram[(py0+y)*vxsize+(px0+x)] = buf[y * bxsize + x];
         }
     }
